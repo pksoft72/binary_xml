@@ -36,6 +36,9 @@ typedef struct
     int log2_no;
     int failures[MAX_FAILURES];
     int fail_count;
+#define PROCESS_FLAGS_MAIN  1
+#define PROCESS_FLAGS_RT    2
+    uint32_t    flags;
 } ProcessDebugStatus_t;
 
 extern ProcessDebugStatus_t *debug_status; // automatically initialized to local variable, but it is better to redirect to shared memory
@@ -88,6 +91,12 @@ extern ProcessDebugStatus_t *debug_status; // automatically initialized to local
 
 #ifndef STRCPY_LINE
     #define STRCPY_LINE(dst,src) do {const char *_NL = strchr((src),'\n');int _size = sizeof(dst);if (_NL != nullptr) _size = _NL - (src);strncpy(dst,src,_size);dst[sizeof(dst)-1] = '\0';} while(0)
+#endif
+
+#ifndef STREQ
+    #define STREQ(_a,_b) ((_a) == (_b) || \
+                (_a) != nullptr && (_b) != nullptr && strcmp(_a,_b) == 0 || \
+                ((_a) == nullptr || *(_a) == '\0') && ((_b) == nullptr || *(_b) == '\0'))
 #endif
 
 #ifndef STR_TERMINATE
