@@ -322,12 +322,28 @@ bool ScanInt64(const char *&p,int64_t &value)
     const char *p1 = p;
     bool neg = (*p1 == '-');
     if (neg) p1++;
-    if (!isdigit(*p1)) return false;
 
     int64_t x = 0;
-    while (isdigit(*p1))
-        x = x *10 + (*(p1++) - '0');
-    
+    if (p1[0] == '0' && p1[1] == 'x')
+    {
+        p1 += 2;
+        for(;;)
+            if (*p1 >= '0' && *p1 <= '9')
+                x = (x << 4) + (*(p1++) - '0');
+            else if (*p1 >= 'A' && *p1 <= 'F')
+                x = (x << 4) + (*(p1++) - 'A' + 10);
+            else if (*p1 >= 'a' && *p1 <= 'f')
+                x = (x << 4) + (*(p1++) - 'a' + 10);
+            else break;
+    }
+    else
+    {
+        if (!isdigit(*p1)) return false;
+
+        int64_t x = 0;
+        while (isdigit(*p1))
+            x = x *10 + (*(p1++) - '0');
+    }
     p = p1;
     value = (neg ? -x : x);
     return true;
