@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <unistd.h>
 #include <binary_xml/ANSI.h>
 
@@ -36,6 +37,9 @@ typedef struct
     int log2_no;
     int failures[MAX_FAILURES];
     int fail_count;
+#define PROCESS_FLAGS_MAIN  1
+#define PROCESS_FLAGS_RT    2
+    uint32_t    flags;
 } ProcessDebugStatus_t;
 
 extern ProcessDebugStatus_t *debug_status; // automatically initialized to local variable, but it is better to redirect to shared memory
@@ -81,9 +85,9 @@ extern ProcessDebugStatus_t *debug_status; // automatically initialized to local
     #define ASSERT_NO_RET(x,condition)        ASSERT_NO_(x,condition,return)
     #define ASSERT_NO_EXIT_1(x,condition)        ASSERT_NO_(x,condition,_exit(1))
     #define ASSERT_NO_DO_NOTHING(x,condition)        ASSERT_NO_(x,condition,{})
-    extern const bool NOT_IMPLEMENTED;  // used in assert
-    extern const bool NOT_FINISHED;     // used in assert
 #endif
+extern const bool NOT_IMPLEMENTED;  // used in assert
+extern const bool NOT_FINISHED;     // used in assert
 
 
 #ifndef STRCPY
@@ -92,6 +96,12 @@ extern ProcessDebugStatus_t *debug_status; // automatically initialized to local
 
 #ifndef STRCPY_LINE
     #define STRCPY_LINE(dst,src) do {const char *_NL = strchr((src),'\n');int _size = sizeof(dst);if (_NL != nullptr) _size = _NL - (src);strncpy(dst,src,_size);dst[sizeof(dst)-1] = '\0';} while(0)
+#endif
+
+#ifndef STREQ
+    #define STREQ(_a,_b) ((_a) == (_b) || \
+                (_a) != nullptr && (_b) != nullptr && strcmp(_a,_b) == 0 || \
+                ((_a) == nullptr || *(_a) == '\0') && ((_b) == nullptr || *(_b) == '\0'))
 #endif
 
 #ifndef STR_TERMINATE
@@ -134,7 +144,10 @@ extern ProcessDebugStatus_t *debug_status; // automatically initialized to local
 #endif
 
 #ifndef DIV_MOD_1000
-    #define DIV_MOD_1000(x) (int)((x) / 1000),(int)((x) % 1000)
+    #define DIV_MOD_1000(x) (int)((x) / 1000),(int)(ABS(x) % 1000)
+#endif
+#ifndef DIV_MOD_100
+    #define DIV_MOD_100(x) (int)((x) / 100),(int)(ABS(x) % 100)
 #endif
 
 #define ARR_SIZE(_arr) (sizeof(_arr) / sizeof(_arr[0]))

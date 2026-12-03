@@ -98,7 +98,7 @@ XML_Binary_Type XBT_Detect(const char *value,bool verbose)
         else if (*p >= 'A' && *p <= 'F')
         {
             hexadigits++;
-            if (*p == 'E')
+            if (hex_prefix == 0 && *p == 'E')
             {
                 exponent_pos = len;
                 EX = 0;
@@ -145,6 +145,16 @@ XML_Binary_Type XBT_Detect(const char *value,bool verbose)
 
 
 //if (hex_prefix == 0 && str_len == 11 && digits == 10 && decimals == 0 && hexadigits == 0 && negative == 1 && dots == 0 && dashes == 1 && colons == 0 && others == 0 && exponent == 0 && spaces == 0 && whites == 0 && exponent_pos == -1 && overflow64 == 0
+
+    if (hex_prefix > 0 && digits+hexadigits > 0 && digits+hexadigits <= 16 && dots == 0 && dashes == 0 && colons == 0 && others == 0 && exponent == 0 && spaces == 0 && whites == 0)
+    {
+        if (negative == 0 && X <= 0x7fffffff) return XBT_INT32;
+        if (negative == 1 && X <= 0x80000000) return XBT_INT32;
+        if (negative == 0 && (X >> 32) == 0) return XBT_UINT32;
+        if (negative == 0 && X > 0x7fffffffffffffff) return XBT_UINT64;
+        return XBT_INT64;
+    }
+    
 
     if (digits > 0 && digits <= 19 && hexadigits == 0 && negative <= 1 
             && dots == 0 && dashes <= 1 && colons == 0 && others == 0 && exponent == 0 && spaces == 0 && whites == 0 && !overflow64)
@@ -512,7 +522,7 @@ bool XBT_FromString(const char *src,XML_Binary_Type type,char **_wp,char *limit)
             
         case XBT_INT32:
             AA(*_wp);
-            *reinterpret_cast<int32_t*>(*_wp) = atoi(src);
+            *reinterpret_cast<int32_t*>(*_wp) = GetInt(src);
             *_wp += sizeof(int32_t);
             return true;
         
