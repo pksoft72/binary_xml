@@ -340,7 +340,7 @@ bool ScanInt64(const char *&p,int64_t &value)
     {
         if (!isdigit(*p1)) return false;
 
-        int64_t x = 0;
+        x = 0;
         while (isdigit(*p1))
             x = x *10 + (*(p1++) - '0');
     }
