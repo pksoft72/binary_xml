@@ -1860,6 +1860,9 @@ bool BW_plugin::Initialize()
     }
     int file_size = (int)statbuf.st_size;
     ASSERT_NO_RET_FALSE(1100,file_size >= 0); // file should exist now
+    
+    while (file_size + (file_size >> 1) > max_pool_size)
+        max_pool_size <<= 1; // grow with file
 
     for(int pass = 0;pass < 2;pass++)
     {
@@ -1882,6 +1885,11 @@ bool BW_plugin::Initialize()
         ASSERT_NO_RET_FALSE(1948,file_size == 0 || (int)pool->mmap_size >= file_size); // must be allocated for whole size
         if (file_size == 0) break; // was empty -> OK
         if ((int)pool->mmap_size == max_pool_size) break; // correct size
+        if ((int)pool->mmap_size < max_pool_size)
+        {
+            pool->mmap_size = max_pool_size;
+            break; // extend value in header
+        }
         int new_pool_size = pool->mmap_size;
     
         if (munmap(this->pool,max_pool_size) != 0)
